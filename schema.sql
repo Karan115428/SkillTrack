@@ -14,6 +14,8 @@ CREATE TABLE IF NOT EXISTS users (
     course VARCHAR(100) NOT NULL,
     study_year VARCHAR(20) NOT NULL,
     selected_profile_id INT NULL,
+    assessment_status VARCHAR(100) DEFAULT 'Not Assessed',
+    current_stream VARCHAR(100) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

@@ -34,13 +34,13 @@
     <!-- Main Assessment Content -->
     <main class="dashboard-content">
         <!-- Assessment Profile Header Banner -->
-        <section class="welcome-hero">
+        <section class="welcome-hero" id="assessmentHero">
             <div class="welcome-info">
                 <div class="welcome-avatar-large" id="profileIconDisplay">📝</div>
                 <div>
                     <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 6px;">
                         <span class="status-pill" id="profileCatBadge">Assessment Portal</span>
-                        <span style="font-size: 0.8rem; color: #cbd5e1;">15 Questions • Topic-wise Evaluation</span>
+                        <span style="font-size: 0.8rem; color: #cbd5e1;">10 Technical Questions • Topic-Wise Scoring</span>
                     </div>
                     <h1 class="welcome-title" id="assessmentProfileTitle">Loading Assessment...</h1>
                     <p class="welcome-sub" id="assessmentProfileDesc">
@@ -49,82 +49,252 @@
                 </div>
             </div>
             <div>
-                <a href="profiles.html" class="btn-secondary">
-                    <span>🔄</span> Change Profile
+                <a href="profiles.html" class="btn-secondary" id="btnChangeProfile">
+                    <span>🔄</span> Switch Stream
                 </a>
             </div>
         </section>
 
-        <!-- Assessment Workspace / Instructions Card -->
-        <section class="auth-card" style="max-width: 100%; border-radius: var(--radius-lg);">
+        <!-- STATE 1: Pre-Assessment Guidelines Card -->
+        <section class="auth-card" id="preAssessmentCard" style="max-width: 100%; border-radius: var(--radius-lg); background: #ffffff;">
             <div style="margin-bottom: 24px;">
                 <h2 style="font-size: 1.3rem; font-weight: 700; color: #0f172a; margin-bottom: 6px;">
                     📋 Assessment Guidelines &amp; Evaluated Topics
                 </h2>
-            
+                <p style="font-size: 0.9rem; color: var(--text-secondary);">
+                    This assessment consists of 10 curated multiple-choice technical questions covering the core competency areas for this job profile.
+                </p>
             </div>
 
             <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 20px; margin-bottom: 28px;">
-                <h3 style="font-size: 0.95rem; font-weight: 700; color: #334155; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.04em;">
-                    Topics Evaluated For This Role:
+                <h3 style="font-size: 0.9rem; font-weight: 700; color: #334155; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.04em;">
+                    Syllabus &amp; Evaluated Topics:
                 </h3>
                 <div class="profile-skills-list" id="assessmentSkillsList">
-                    <!-- Loaded dynamically -->
+                    <!-- Populated dynamically -->
                 </div>
             </div>
 
-            <!-- Pre-Assessment Info Notice -->
+            <!-- Standard benchmarks -->
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 30px;">
-                <div class="info-item">
-                    <div class="label">Total Questions</div>
-                    <div class="value" id="dispTotalQuestions">15 Questions</div>
+                <div class="stat-card" style="padding: 16px;">
+                    <div class="stat-icon primary">⏱️</div>
+                    <div class="stat-details">
+                        <div class="stat-label">Duration</div>
+                        <div class="stat-value" style="font-size: 1.2rem;">15 Minutes</div>
+                        <div class="stat-sub">10 Questions</div>
+                    </div>
                 </div>
-                <div class="info-item">
-                    <div class="label">Evaluation Standard</div>
-                    <div class="value">Topic-Wise Scores</div>
+                <div class="stat-card" style="padding: 16px;">
+                    <div class="stat-icon info">📊</div>
+                    <div class="stat-details">
+                        <div class="stat-label">Scoring Standard</div>
+                        <div class="stat-value" style="font-size: 1.2rem;">Topic-Wise %</div>
+                        <div class="stat-sub">Granular gap analysis</div>
+                    </div>
                 </div>
-                <div class="info-item">
-                    <div class="label">Proficiency Threshold</div>
-                    <div class="value">&ge; 75% Strong Area</div>
+                <div class="stat-card" style="padding: 16px;">
+                    <div class="stat-icon success">🌟</div>
+                    <div class="stat-details">
+                        <div class="stat-label">Proficiency Target</div>
+                        <div class="stat-value" style="font-size: 1.2rem;">&ge; 75% Strong</div>
+                        <div class="stat-sub">Industry ready mark</div>
+                    </div>
                 </div>
-                <div class="info-item">
-                    <div class="label">Skill Gap Threshold</div>
-                    <div class="value">&lt; 60% Needs Focus</div>
+                <div class="stat-card" style="padding: 16px;">
+                    <div class="stat-icon warning">💡</div>
+                    <div class="stat-details">
+                        <div class="stat-label">Skill Gap Focus</div>
+                        <div class="stat-value" style="font-size: 1.2rem;">&lt; 60% Focus</div>
+                        <div class="stat-sub">Action roadmap generated</div>
+                    </div>
                 </div>
             </div>
 
-            <!-- Start Action Card -->
-            <div id="assessmentActionArea" style="text-align: center; padding: 30px 20px; background: linear-gradient(135deg, rgba(79, 70, 229, 0.05), rgba(139, 92, 246, 0.05)); border: 1.5px dashed var(--primary); border-radius: var(--radius-md);">
+            <!-- Begin Assessment Action Button -->
+            <div id="assessmentActionArea" style="text-align: center; padding: 32px 20px; background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: var(--radius-md);">
                 <h3 style="font-size: 1.25rem; font-weight: 800; color: #0f172a; margin-bottom: 8px;">
-                    Ready to Evaluate Your Technical Readiness?
+                    Ready to Test Your Readiness?
                 </h3>
                 <p style="color: var(--text-secondary); font-size: 0.9rem; max-width: 520px; margin: 0 auto 20px auto;">
-                    Click below to begin the assessment. Your answers will be verified, recorded into MySQL, and mapped directly to your personalized student dashboard.
+                    Your answers will be verified in real time. Your overall score, individual topic percentages, student status, and stream records will be saved to your dashboard.
                 </p>
-                <button id="btnTakeAssessment" class="btn-primary" style="padding: 14px 32px; font-size: 1.05rem;">
-                    <span class="spinner" id="assessSpinner"></span>
-                    <span id="assessBtnText">🚀 Begin Technical Assessment</span>
+                <button id="btnStartExam" class="btn-primary" style="padding: 14px 34px; font-size: 1.05rem;">
+                    <span class="spinner" id="startSpinner"></span>
+                    <span id="startBtnText">🚀 Start 10-Question Assessment</span>
                 </button>
             </div>
+        </section>
 
-            <!-- Assessment Result Display (Hidden initially, shown after submission) -->
-            <div id="assessmentResultCard" style="display: none; margin-top: 24px; padding: 28px; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: var(--radius-md); animation: fadeIn 0.3s ease-in-out;">
-                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 20px;">
-                    <div>
-                        <span class="status-pill" style="margin-bottom: 6px;">✅ Assessment Completed</span>
-                        <h2 style="font-size: 1.5rem; color: #166534; font-weight: 800;">
-                            Your Assessment Has Been Evaluated!
-                        </h2>
-                        <p style="color: #15803d; font-size: 0.92rem;">
-                            Your score, topic-wise gap breakdown, and personalized recommendations have been stored in MySQL.
-                        </p>
+        <!-- STATE 2: Active Test Runner Workspace (Hidden until user clicks Start) -->
+        <section id="testRunnerSection" style="display: none;">
+            <div class="test-layout-grid">
+                <!-- Left: Question View & Options -->
+                <div class="test-workspace-card">
+                    <!-- Top Bar: Progress and Category -->
+                    <div class="test-top-bar">
+                        <div>
+                            <span class="question-topic-badge" id="currentTopicBadge">Topic Name</span>
+                            <div style="font-size: 0.88rem; font-weight: 700; color: #64748b;">
+                                Question <span id="currentQNum">1</span> of <span id="totalQNum">10</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="test-timer" id="timerBadge">
+                                <span>⏱️</span> <span id="timerCountdown">15:00</span>
+                            </div>
+                        </div>
                     </div>
-                    <div>
-                        <a href="dashboard.html" class="btn-primary">
-                            <span>📊</span> View Updated Dashboard
-                        </a>
+
+                    <!-- Progress Bar Track -->
+                    <div class="test-progress-track">
+                        <div class="test-progress-fill" id="testProgressFill" style="width: 10%;"></div>
+                    </div>
+
+                    <!-- Question Content Area -->
+                    <div style="margin-top: 24px;">
+                        <h2 class="question-text" id="questionText">Loading question prompt...</h2>
+                        <pre class="question-code-block" id="questionCodeBlock" style="display: none;"><code id="questionCodeContent"></code></pre>
+
+                        <!-- 4 Interactive Option Cards -->
+                        <div class="options-list" id="optionsList">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Action Navigation Bar -->
+                    <div class="test-actions-bar">
+                        <div style="display: flex; gap: 8px;">
+                            <button id="btnPrevQ" class="btn-secondary" style="padding: 9px 16px;">
+                                <span>←</span> Previous
+                            </button>
+                            <button id="btnClearChoice" class="btn-secondary" style="padding: 9px 14px; color: #64748b;" title="Clear selected option">
+                                Clear
+                            </button>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button id="btnNextQ" class="btn-primary" style="padding: 9px 20px;">
+                                Next <span>→</span>
+                            </button>
+                            <button id="btnSubmitExam" class="btn-primary" style="background: #16a34a; padding: 9px 22px; display: none;">
+                                <span class="spinner" id="submitSpinner"></span>
+                                <span id="submitBtnText">Submit Assessment ✓</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
+
+                <!-- Right: Sticky Test Sidebar & Question Palette -->
+                <div class="test-sidebar-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <h3 style="font-size: 0.95rem; font-weight: 700; color: #0f172a;">Question Palette</h3>
+                        <span id="answeredCountBadge" class="meta-chip" style="background: #f1f5f9; color: #0f172a; font-weight: 700;">
+                            0 / 10 Answered
+                        </span>
+                    </div>
+
+                    <!-- 10 Question Navigation Buttons -->
+                    <div class="palette-grid" id="paletteGrid">
+                        <!-- Populated dynamically (1 to 10) -->
+                    </div>
+
+                    <div class="palette-legend">
+                        <div class="legend-item">
+                            <span class="legend-dot" style="background: #2563eb;"></span>
+                            <span>Answered</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-dot" style="background: #f8fafc; border: 1px solid #cbd5e1;"></span>
+                            <span>Unanswered</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-dot" style="border: 2px solid #2563eb;"></span>
+                            <span>Active</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 24px; padding-top: 18px; border-top: 1px solid #f1f5f9;">
+                        <button id="btnSidebarSubmit" class="btn-primary" style="width: 100%; justify-content: center; background: #16a34a;">
+                            <span>✓</span> Finish &amp; Submit
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STATE 3: Comprehensive Results View (Hidden until submission) -->
+        <section id="resultsSection" style="display: none;">
+            <!-- Hero Score & Readiness Banner -->
+            <div class="results-hero-card">
+                <div class="results-hero-content">
+                    <div class="score-dial-box">
+                        <div class="score-circle" id="resultScoreCircle">
+                            <span id="resultScorePct">0%</span>
+                        </div>
+                        <div>
+                            <span class="readiness-pill" id="resultReadinessBadge">Status</span>
+                            <h2 style="font-size: 1.5rem; font-weight: 800; color: #0f172a; margin: 6px 0 4px 0;" id="resultProfileTitle">
+                                Assessment Completed!
+                            </h2>
+                            <p style="font-size: 0.92rem; color: #64748b;" id="resultSummaryText">
+                                You scored 8 out of 10 questions correctly.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <a href="dashboard.html" class="btn-primary" style="padding: 12px 24px;">
+                            <span>📊</span> View Updated Dashboard
+                        </a>
+                        <button id="btnRetakeExam" class="btn-secondary" style="padding: 12px 20px;">
+                            <span>🔄</span> Retake Test
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stream & Profile Update Status Alert -->
+                <div style="margin-top: 24px; padding: 14px 18px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: var(--radius-sm); display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 1.2rem;">✅</span>
+                    <span style="font-size: 0.88rem; color: #166534; font-weight: 600;" id="resultStreamUpdateNotice">
+                        Profile &amp; Status Updated: Exam for this stream has been recorded to your academic profile and skill history.
+                    </span>
+                </div>
+            </div>
+
+            <!-- Topic-Wise Breakdown Section -->
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title"><span>📊</span> Topic-Wise Breakdown &amp; Skill Percentages</h2>
+                    <p class="section-desc">Performance calculated across each individual competency category</p>
+                </div>
+            </div>
+
+            <div class="topic-results-grid" id="topicResultsGrid">
+                <!-- Populated dynamically with topic percentage cards and progress bars -->
+            </div>
+
+            <!-- Personalized Recommendations -->
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title"><span>💡</span> Tailored Action Plan &amp; Recommendations</h2>
+                    <p class="section-desc">Recommended study modules based on your identified gap areas</p>
+                </div>
+            </div>
+
+            <div class="recommendations-grid" id="resultRecsGrid" style="margin-bottom: 32px;">
+                <!-- Populated dynamically -->
+            </div>
+
+            <!-- Full Question Review Accordion -->
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title"><span>📝</span> Question Review &amp; Explanations</h2>
+                    <p class="section-desc">Review your selected answers, correct responses, and technical rationales</p>
+                </div>
+            </div>
+
+            <div id="reviewQuestionsList">
+                <!-- Populated dynamically -->
             </div>
         </section>
     </main>

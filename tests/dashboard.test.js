@@ -42,12 +42,25 @@ db.pool.query = async (sql, values = []) => {
         return [found];
     }
 
-    // 2. UPDATE users SET selected_profile_id = ? WHERE id = ?
-    if (cleanSql.includes('UPDATE users SET selected_profile_id = ? WHERE id = ?')) {
-        const [profileId, userId] = values;
-        const u = usersTable.find(user => user.id === userId);
-        if (u) {
-            u.selected_profile_id = profileId;
+    // 2. UPDATE users
+    if (cleanSql.includes('UPDATE users SET')) {
+        if (cleanSql.includes('selected_profile_id = ?, current_stream = ?, assessment_status = ? WHERE id = ?')) {
+            const [profileId, currentStream, status, userId] = values;
+            const u = usersTable.find(user => user.id === userId);
+            if (u) {
+                u.selected_profile_id = profileId;
+                u.current_stream = currentStream;
+                u.assessment_status = status;
+            }
+            return [{ affectedRows: 1 }];
+        }
+        if (cleanSql.includes('selected_profile_id = ? WHERE id = ?')) {
+            const [profileId, userId] = values;
+            const u = usersTable.find(user => user.id === userId);
+            if (u) {
+                u.selected_profile_id = profileId;
+            }
+            return [{ affectedRows: 1 }];
         }
         return [{ affectedRows: 1 }];
     }
@@ -332,6 +345,89 @@ async function runDashboardTests() {
         assert.ok(summaryRes.body.skills.strongest.length > 0);
         assert.ok(summaryRes.body.skills.weakest.length > 0);
         assert.ok(summaryRes.body.recommendations.length > 0);
+    });
+
+    // Test 10: Retrieve 10 curated assessment questions for a profile
+    await test('10. Retrieves exactly 10 questions with topics and options for a profile', async () => {
+        const res = await invoke({
+            method: 'GET',
+            url: '/api/dashboard/assessment-questions?profile=java-developer',
+            session: authenticatedSession
+        });
+        assert.strictEqual(res.status, 200);
+        assert.strictEqual(res.body.success, true);
+        assert.ok(res.body.data);
+        assert.strictEqual(res.body.data.totalQuestions, 10);
+        assert.strictEqual(res.body.data.questions.length, 10);
+        assert.strictEqual(res.body.data.title, 'Java Developer');
+        // Ensure options exist and correct answers are not exposed in questions payload
+        res.body.data.questions.forEach(q => {
+            assert.ok(q.topic);
+            assert.ok(q.question);
+            assert.strictEqual(q.options.length, 4);
+            assert.strictEqual(q.correct, undefined);
+        });
+    });
+
+    // Test 11: Real answer submission evaluates topic percentages and updates student status & stream
+    await test('11. Evaluates assessment answers, generates topic percentages, and updates student status & stream', async () => {
+        // Answers for Java: 8 correct, 2 incorrect -> 80%
+        const answers = {
+            'java-1': 1, // correct
+            'java-2': 1, // correct
+            'java-3': 1, // correct
+            'java-4': 2, // correct
+            'java-5': 2, // correct
+            'java-6': 2, // correct
+            'java-7': 1, // correct
+            'java-8': 1, // correct
+            'java-9': 0, // incorrect (correct is 2)
+            'java-10': 0 // incorrect (correct is 1)
+        };
+
+        const postRes = await invoke({
+            method: 'POST',
+            url: '/api/dashboard/submit-assessment',
+            body: { profileSlug: 'java-developer', answers },
+            session: authenticatedSession
+        });
+        assert.strictEqual(postRes.status, 200);
+        assert.strictEqual(postRes.body.success, true);
+        assert.strictEqual(postRes.body.result.totalQuestions, 10);
+        assert.strictEqual(postRes.body.result.correctAnswers, 8);
+        assert.strictEqual(postRes.body.result.scorePercentage, 80.0);
+        assert.strictEqual(postRes.body.result.readinessStatus, 'Industry Ready (Distinction)');
+        assert.ok(Array.isArray(postRes.body.result.topicBreakdown));
+        assert.strictEqual(postRes.body.result.topicBreakdown.length, 5);
+
+        // Verify topic percentages
+        const algoTopic = postRes.body.result.topicBreakdown.find(t => t.topic === 'Algorithms & Data Structures');
+        assert.ok(algoTopic);
+        assert.strictEqual(algoTopic.total, 2);
+        assert.strictEqual(algoTopic.correct, 0);
+        assert.strictEqual(algoTopic.scorePercentage, 0.0);
+        assert.strictEqual(algoTopic.status, 'Needs Improvement');
+
+        const oopTopic = postRes.body.result.topicBreakdown.find(t => t.topic === 'Java Core & OOP');
+        assert.ok(oopTopic);
+        assert.strictEqual(oopTopic.total, 2);
+        assert.strictEqual(oopTopic.correct, 2);
+        assert.strictEqual(oopTopic.scorePercentage, 100.0);
+        assert.strictEqual(oopTopic.status, 'Strong');
+
+        // Check updated dashboard summary reflecting completedStreams & student status
+        const summaryRes = await invoke({
+            method: 'GET',
+            url: '/api/dashboard/summary',
+            session: authenticatedSession
+        });
+        assert.strictEqual(summaryRes.status, 200);
+        assert.ok(summaryRes.body.student.assessment_status.includes('Industry Ready'));
+        assert.strictEqual(summaryRes.body.student.current_stream, 'Java Developer');
+        assert.ok(summaryRes.body.completedStreams.length >= 1);
+        const javaStream = summaryRes.body.completedStreams.find(s => s.profile_name === 'Java Developer');
+        assert.ok(javaStream);
+        assert.strictEqual(javaStream.bestScore, 80.0);
     });
 
     console.log('\n------------------------------------------------------');

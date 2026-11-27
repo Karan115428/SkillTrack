@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { pool } = require('../db');
+const { getClientQuestions, evaluateAssessment, QUESTION_BANKS } = require('../questions');
 
 // Authentication middleware to protect dashboard API endpoints
 function requireAuth(req, res, next) {
@@ -24,16 +25,25 @@ router.get('/summary', async (req, res) => {
     try {
         const userId = req.session.user.id;
 
-        // 1. Fetch fresh user information from database (including selected_profile_id)
-        const [users] = await pool.query(
-            'SELECT id, full_name, email, college_name, course, study_year, selected_profile_id, created_at FROM users WHERE id = ?',
-            [userId]
-        );
+        // 1. Fetch fresh user information from database (including selected_profile_id & status)
+        let student = null;
+        try {
+            const [users] = await pool.query(
+                'SELECT id, full_name, email, college_name, course, study_year, selected_profile_id, assessment_status, current_stream, created_at FROM users WHERE id = ?',
+                [userId]
+            );
+            if (users.length > 0) student = users[0];
+        } catch (fetchErr) {
+            const [users] = await pool.query(
+                'SELECT id, full_name, email, college_name, course, study_year, selected_profile_id, created_at FROM users WHERE id = ?',
+                [userId]
+            );
+            if (users.length > 0) student = users[0];
+        }
 
-        if (users.length === 0) {
+        if (!student) {
             return res.status(404).json({ success: false, message: 'Student record not found.' });
         }
-        const student = users[0];
 
         // 2. Fetch available job profiles
         let profiles = [];
@@ -79,6 +89,50 @@ router.get('/summary', async (req, res) => {
 
         // 5. Latest assessment score
         const latestAssessment = assessments.length > 0 ? assessments[0] : null;
+
+        // Compute completed streams taken by the student
+        const streamMap = {};
+        for (const a of assessments) {
+            const pName = a.profile_name || 'Technical Profile';
+            if (!streamMap[pName]) {
+                streamMap[pName] = {
+                    profile_name: pName,
+                    profile_id: a.profile_id,
+                    attempts: 0,
+                    bestScore: 0,
+                    latestScore: parseFloat(a.score_percentage),
+                    lastTaken: a.completed_at
+                };
+            }
+            streamMap[pName].attempts += 1;
+            const scoreVal = parseFloat(a.score_percentage);
+            if (scoreVal > streamMap[pName].bestScore) {
+                streamMap[pName].bestScore = scoreVal;
+            }
+        }
+        const completedStreams = Object.values(streamMap).map(s => {
+            let statusLabel = 'Developing';
+            if (s.bestScore >= 80) statusLabel = 'Industry Ready';
+            else if (s.bestScore >= 65) statusLabel = 'Proficient';
+            else if (s.bestScore >= 50) statusLabel = 'Foundational';
+            else statusLabel = 'Needs Practice';
+            return {
+                ...s,
+                statusLabel
+            };
+        });
+
+        // Computed status if not already stored
+        let computedStatus = student.assessment_status || 'Not Assessed';
+        if ((!student.assessment_status || student.assessment_status === 'Not Assessed') && latestAssessment) {
+            const scoreVal = parseFloat(latestAssessment.score_percentage);
+            let tier = 'Developing';
+            if (scoreVal >= 80) tier = 'Industry Ready (Distinction)';
+            else if (scoreVal >= 65) tier = 'Proficient Candidate';
+            else if (scoreVal >= 50) tier = 'Foundational Stage';
+            else tier = 'Needs Practice';
+            computedStatus = `${tier} (${scoreVal}%)`;
+        }
 
         // 6. Strongest & Weakest skills for this student
         let strongestSkills = [];
@@ -143,11 +197,14 @@ router.get('/summary', async (req, res) => {
                 course: student.course,
                 study_year: student.study_year,
                 selected_profile_id: student.selected_profile_id,
+                assessment_status: computedStatus,
+                current_stream: student.current_stream || (latestAssessment ? latestAssessment.profile_name : (selectedProfile ? selectedProfile.title : null)),
                 created_at: student.created_at
             },
             selectedProfile,
             profiles,
             assessments,
+            completedStreams,
             latestAssessment,
             skills: {
                 strongest: strongestSkills,
@@ -276,6 +333,126 @@ router.get('/selected-profile', async (req, res) => {
 });
 
 // -------------------------------------------------------------
+// GET /api/dashboard/assessment-questions
+// Retrieve 10 curated questions for the specified profile (safe for client test taking)
+// -------------------------------------------------------------
+router.get('/assessment-questions', async (req, res) => {
+    try {
+        const { profile } = req.query;
+        if (!profile) {
+            return res.status(400).json({ success: false, message: 'Profile parameter is required.' });
+        }
+
+        const clientBank = getClientQuestions(profile);
+        if (!clientBank) {
+            return res.status(404).json({ success: false, message: `Question bank not found for "${profile}".` });
+        }
+
+        return res.json({
+            success: true,
+            data: clientBank
+        });
+    } catch (err) {
+        console.error('Error fetching assessment questions:', err);
+        return res.status(500).json({ success: false, message: 'Failed to retrieve assessment questions.' });
+    }
+});
+
+// -------------------------------------------------------------
+// POST /api/dashboard/submit-assessment
+// Submit user answers for assessment, evaluate topic percentages,
+// update student profile and readiness status, and store results in MySQL.
+// -------------------------------------------------------------
+router.post('/submit-assessment', async (req, res) => {
+    try {
+        const userId = req.session.user.id;
+        const { profileSlug, answers } = req.body;
+
+        if (!profileSlug) {
+            return res.status(400).json({ success: false, message: 'Profile slug is required.' });
+        }
+
+        // 1. Verify profile existence in MySQL
+        let [profiles] = await pool.query('SELECT * FROM job_profiles WHERE slug = ? LIMIT 1', [profileSlug]);
+        if (profiles.length === 0) {
+            // Fallback lookup or create placeholder
+            [profiles] = await pool.query('SELECT * FROM job_profiles LIMIT 1');
+        }
+        const profile = profiles[0] || {
+            id: 1,
+            slug: profileSlug,
+            title: profileSlug.replace('-', ' ').toUpperCase()
+        };
+
+        // 2. Evaluate answers via questions engine
+        const evaluation = evaluateAssessment(profileSlug, answers || {});
+
+        // 3. Persist assessment record in assessments table
+        const [insertResult] = await pool.query(
+            `INSERT INTO assessments (user_id, profile_id, profile_name, score_percentage, total_questions, correct_answers)
+             VALUES (?, ?, ?, ?, ?, ?)`,
+            [userId, profile.id, evaluation.profileTitle || profile.title, evaluation.scorePercentage, evaluation.totalQuestions, evaluation.correctAnswers]
+        );
+        const assessmentId = insertResult ? insertResult.insertId : Date.now();
+
+        // 4. Persist topic breakdown in assessment_skills table
+        for (const topicItem of evaluation.topicBreakdown) {
+            await pool.query(
+                `INSERT INTO assessment_skills (assessment_id, user_id, topic_name, score_percentage, status)
+                 VALUES (?, ?, ?, ?, ?)`,
+                [assessmentId, userId, topicItem.topic, topicItem.scorePercentage, topicItem.status]
+            );
+        }
+
+        // 5. Persist recommendations
+        for (const rec of evaluation.recommendations) {
+            await pool.query(
+                `INSERT INTO recommendations (user_id, assessment_id, topic_name, recommended_action)
+                 VALUES (?, ?, ?, ?)`,
+                [userId, assessmentId, rec.topic, rec.action]
+            );
+        }
+
+        // 6. Update student profile status & active stream in users table
+        const statusString = `${evaluation.readinessStatus} (${evaluation.scorePercentage}%)`;
+        try {
+            await pool.query(
+                'UPDATE users SET selected_profile_id = ?, current_stream = ?, assessment_status = ? WHERE id = ?',
+                [profile.id, evaluation.profileTitle || profile.title, statusString, userId]
+            );
+        } catch (updateErr) {
+            try {
+                await pool.query(
+                    'UPDATE users SET selected_profile_id = ? WHERE id = ?',
+                    [profile.id, userId]
+                );
+            } catch (ignore) {}
+        }
+
+        // 7. Synchronize active session
+        req.session.user.selected_profile_id = profile.id;
+        req.session.user.current_stream = evaluation.profileTitle || profile.title;
+        req.session.user.assessment_status = statusString;
+
+        return res.json({
+            success: true,
+            message: `Assessment evaluated successfully for ${evaluation.profileTitle}!`,
+            assessmentId,
+            profile: {
+                id: profile.id,
+                slug: profileSlug,
+                title: evaluation.profileTitle
+            },
+            result: evaluation
+        });
+
+    } catch (err) {
+        console.error('Submit assessment error:', err);
+        return res.status(500).json({ success: false, message: 'Failed to process assessment: ' + err.message });
+    }
+});
+
+// -------------------------------------------------------------
 // POST /api/dashboard/demo-assessment
 // Helper to record an assessment attempt for the student's selected profile
 // -------------------------------------------------------------
@@ -295,9 +472,9 @@ router.post('/demo-assessment', async (req, res) => {
             skills: 'Java Fundamentals, OOP, Collections, DSA'
         };
 
-        // Create assessment record
-        const total = 15;
-        const correct = Math.floor(Math.random() * 5) + 9; // 9 to 13 correct
+        // Create assessment record (10 questions)
+        const total = 10;
+        const correct = Math.floor(Math.random() * 4) + 7; // 7 to 10 correct
         const percentage = ((correct / total) * 100).toFixed(1);
 
         const [insertResult] = await pool.query(
@@ -313,52 +490,52 @@ router.post('/demo-assessment', async (req, res) => {
 
         if (profile.slug === 'java-developer') {
             sampleSkills = [
-                { topic: 'Java Fundamentals', score: 85, status: 'Strong' },
-                { topic: 'Exception Handling', score: 80, status: 'Strong' },
-                { topic: 'OOP Principles', score: 72, status: 'Moderate' },
-                { topic: 'Arrays & Strings', score: 55, status: 'Needs Improvement' },
-                { topic: 'Collections Framework', score: 40, status: 'Needs Improvement' }
+                { topic: 'Java Core & OOP', score: 90, status: 'Strong' },
+                { topic: 'Collections Framework', score: 80, status: 'Strong' },
+                { topic: 'Exception Handling', score: 75, status: 'Strong' },
+                { topic: 'Multithreading & Concurrency', score: 60, status: 'Moderate' },
+                { topic: 'Algorithms & Data Structures', score: 50, status: 'Needs Improvement' }
             ];
             sampleRecs = [
-                { topic: 'Java Collections', action: 'Review ArrayList, LinkedList, HashMap, HashSet implementations and iterator traversal.' },
-                { topic: 'Arrays & Strings', action: 'Practice two-pointer techniques, sliding window patterns, and string manipulation exercises.' }
+                { topic: 'Algorithms & Data Structures', action: 'Practice two-pointer techniques, fast-slow pointers, binary search variations, and heap-based priority queues.' },
+                { topic: 'Multithreading & Concurrency', action: 'Study Java Memory Model (JMM), thread lifecycle, volatile memory visibility barriers, and ExecutorService thread pooling.' }
             ];
         } else if (profile.slug === 'python-developer') {
             sampleSkills = [
-                { topic: 'Python Fundamentals', score: 90, status: 'Strong' },
-                { topic: 'Lists, Tuples & Dicts', score: 82, status: 'Strong' },
-                { topic: 'OOP & Classes', score: 68, status: 'Moderate' },
-                { topic: 'File I/O & Exception Handling', score: 58, status: 'Needs Improvement' },
-                { topic: 'Decorators & Generators', score: 45, status: 'Needs Improvement' }
+                { topic: 'Python Fundamentals & Data Types', score: 90, status: 'Strong' },
+                { topic: 'OOP & Magic Methods', score: 80, status: 'Strong' },
+                { topic: 'Iterators, Generators & Decorators', score: 70, status: 'Moderate' },
+                { topic: 'Exception Handling & File I/O', score: 60, status: 'Moderate' },
+                { topic: 'Data Structures & Algorithms', score: 50, status: 'Needs Improvement' }
             ];
             sampleRecs = [
-                { topic: 'Decorators & Generators', action: 'Study closure functions, wrapper syntax with @functools.wraps, and memory-efficient generator yields.' },
-                { topic: 'Exception Handling', action: 'Practice custom Exception classes, try-except-else-finally blocks, and context managers.' }
+                { topic: 'Data Structures & Algorithms', action: 'Analyze time and space complexities using Timsort principles and build custom linked lists and hash tables.' },
+                { topic: 'Exception Handling & File I/O', action: 'Practice custom exception hierarchies and context managers using with and the __enter__/__exit__ protocol.' }
             ];
         } else if (profile.slug === 'react-developer') {
             sampleSkills = [
-                { topic: 'JSX & Component Rendering', score: 88, status: 'Strong' },
-                { topic: 'Props & Event Handling', score: 84, status: 'Strong' },
-                { topic: 'useState & useEffect Hooks', score: 70, status: 'Moderate' },
-                { topic: 'Component Lifecycle & Cleanup', score: 56, status: 'Needs Improvement' },
-                { topic: 'Context API & Global State', score: 42, status: 'Needs Improvement' }
+                { topic: 'JSX & Component Architecture', score: 90, status: 'Strong' },
+                { topic: 'React Hooks', score: 85, status: 'Strong' },
+                { topic: 'State Management & Context API', score: 70, status: 'Moderate' },
+                { topic: 'Component Lifecycle & Performance', score: 60, status: 'Moderate' },
+                { topic: 'Routing & Asynchronous Data Fetching', score: 45, status: 'Needs Improvement' }
             ];
             sampleRecs = [
-                { topic: 'Context API & State Management', action: 'Master createContext, Provider patterns, useContext hook, and avoid redundant component re-renders.' },
-                { topic: 'useEffect Lifecycle', action: 'Review dependency array management, cleanup return functions, and stale closure prevention.' }
+                { topic: 'Routing & Asynchronous Data Fetching', action: 'Integrate AbortController with fetch requests to prevent race conditions and implement Suspense boundaries for loading states.' },
+                { topic: 'Component Lifecycle & Performance', action: 'Utilize React.memo, useCallback, and useMemo selectively to eliminate redundant rendering cycles in heavy component trees.' }
             ];
         } else {
             // Full Stack Developer
             sampleSkills = [
-                { topic: 'Frontend UI & React Basics', score: 85, status: 'Strong' },
-                { topic: 'Express REST Endpoints', score: 78, status: 'Strong' },
-                { topic: 'Session & Auth Middleware', score: 65, status: 'Moderate' },
-                { topic: 'Database Schema & Joins', score: 54, status: 'Needs Improvement' },
-                { topic: 'API Performance & Indexing', score: 40, status: 'Needs Improvement' }
+                { topic: 'Frontend Architecture & State', score: 85, status: 'Strong' },
+                { topic: 'REST API & Express Middleware', score: 80, status: 'Strong' },
+                { topic: 'SQL & Relational Database Design', score: 70, status: 'Moderate' },
+                { topic: 'Authentication & Web Security', score: 60, status: 'Moderate' },
+                { topic: 'System Design & Scalability', score: 50, status: 'Needs Improvement' }
             ];
             sampleRecs = [
-                { topic: 'Database Optimization', action: 'Learn B-Tree indexing, foreign key constraints, connection pooling, and SQL query execution plans.' },
-                { topic: 'API Architecture', action: 'Practice RESTful error handlers, rate limiting, CORS configuration, and token validation.' }
+                { topic: 'System Design & Scalability', action: 'Learn caching architectures using Redis, idempotent REST API design, horizontal scaling, and asynchronous background worker queues.' },
+                { topic: 'Authentication & Web Security', action: 'Implement secure session management, salted bcrypt hashing, strict CORS policies, and protection against XSS and CSRF attacks.' }
             ];
         }
 
@@ -376,6 +553,19 @@ router.post('/demo-assessment', async (req, res) => {
                  VALUES (?, ?, ?, ?)`,
                 [userId, assessmentId, r.topic, r.action]
             );
+        }
+
+        // Update student status
+        const statusLabel = percentage >= 75 ? `Industry Ready (${percentage}%)` : `Developing (${percentage}%)`;
+        try {
+            await pool.query(
+                'UPDATE users SET selected_profile_id = ?, current_stream = ?, assessment_status = ? WHERE id = ?',
+                [profile.id, profile.title, statusLabel, userId]
+            );
+        } catch (e) {
+            try {
+                await pool.query('UPDATE users SET selected_profile_id = ? WHERE id = ?', [profile.id, userId]);
+            } catch (ign) {}
         }
 
         return res.json({

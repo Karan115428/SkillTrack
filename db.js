@@ -48,7 +48,25 @@ async function initDatabase() {
                 ALTER TABLE users ADD COLUMN selected_profile_id INT NULL;
             `);
         } catch (colErr) {
-            // Ignore error if column already exists (ER_DUP_FIELDNAME)
+            // Ignore error if column already exists
+        }
+
+        // Add assessment_status column if missing
+        try {
+            await pool.query(`
+                ALTER TABLE users ADD COLUMN assessment_status VARCHAR(100) DEFAULT 'Not Assessed';
+            `);
+        } catch (colErr) {
+            // Ignore error if column already exists
+        }
+
+        // Add current_stream column if missing
+        try {
+            await pool.query(`
+                ALTER TABLE users ADD COLUMN current_stream VARCHAR(100) NULL;
+            `);
+        } catch (colErr) {
+            // Ignore error if column already exists
         }
 
         // 2. Ensure job_profiles table exists
@@ -117,7 +135,7 @@ async function initDatabase() {
                 description: 'Build enterprise-scale applications and robust backend systems using core Java, object-oriented paradigms, and algorithm optimization.',
                 icon: '☕',
                 skills: 'Java Fundamentals, OOP Concepts, Collections Framework, Exception Handling, Basic DSA',
-                question_count: 15
+                question_count: 10
             },
             {
                 slug: 'python-developer',
@@ -126,7 +144,7 @@ async function initDatabase() {
                 description: 'Develop efficient scripts, web services, and modular applications leveraging Python paradigms, data structures, and algorithms.',
                 icon: '🐍',
                 skills: 'Python Core, OOP, Data Structures, Algorithms, Modules & Packages',
-                question_count: 15
+                question_count: 10
             },
             {
                 slug: 'react-developer',
@@ -135,7 +153,7 @@ async function initDatabase() {
                 description: 'Design responsive, modern single-page applications utilizing component hierarchy, React hooks, state management, and modern JavaScript.',
                 icon: '⚛️',
                 skills: 'HTML5 & CSS3, Modern JavaScript (ES6+), React Components & JSX, React Hooks (useState/useEffect), State Management',
-                question_count: 15
+                question_count: 10
             },
             {
                 slug: 'full-stack-developer',
@@ -144,7 +162,7 @@ async function initDatabase() {
                 description: 'Deliver end-to-end web software integrating modern frontend user interfaces, backend REST APIs, and database persistence layers.',
                 icon: '🚀',
                 skills: 'Frontend UI (HTML/CSS/JS/React), Backend APIs (Node.js/Express.js), Databases (MySQL/MongoDB), RESTful Web Services',
-                question_count: 15
+                question_count: 10
             }
         ];
 

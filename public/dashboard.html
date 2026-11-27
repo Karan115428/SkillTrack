@@ -38,6 +38,10 @@
             <div class="welcome-info">
                 <div class="welcome-avatar-large" id="welcomeAvatar">S</div>
                 <div>
+                    <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 6px; flex-wrap: wrap;">
+                        <span class="readiness-pill readiness-untested" id="studentStatusPill">Status: Untested</span>
+                        <span style="font-size: 0.8rem; color: #cbd5e1;">Continuous Skill Verification</span>
+                    </div>
                     <h1 class="welcome-title" id="welcomeTitle">Welcome, Student! 👋</h1>
                     <p class="welcome-sub" id="welcomeSub">
                         Track your technical proficiency, assess role readiness, and follow personalized learning roadmaps.
@@ -47,15 +51,32 @@
                         <span class="meta-chip">📚 <span id="chipCourse">Loading course...</span></span>
                         <span class="meta-chip">📅 <span id="chipYear">Loading year...</span></span>
                         <span class="meta-chip" id="chipTargetProfile" style="background: rgba(16, 185, 129, 0.25); color: #86efac; border: 1px solid rgba(134, 239, 172, 0.35);">
-                            🎯 Target: <span id="chipProfileVal">Select Profile Below</span>
+                            🎯 Stream: <span id="chipProfileVal">Select Profile Below</span>
                         </span>
                     </div>
                 </div>
             </div>
             <div>
                 <a href="#profilesSection" class="btn-primary">
-                    <span>🚀</span> Start Assessment
+                    <span>🚀</span> Take Assessment
                 </a>
+            </div>
+        </section>
+
+        <!-- Student Exam Streams & Certifications Card -->
+        <section class="student-streams-card" id="studentStreamsCard">
+            <div class="streams-header">
+                <div class="streams-title">
+                    <span>🎓</span> Assessed Streams &amp; Academic Readiness Records
+                </div>
+                <span id="streamsCountNotice" style="font-size: 0.82rem; color: #64748b; font-weight: 600;">
+                    0 Streams Assessed
+                </span>
+            </div>
+            <div class="stream-chips-container" id="streamChipsContainer">
+                <span style="font-size: 0.85rem; color: #94a3b8; font-style: italic;">
+                    No technical streams assessed yet. Select any profile below to record your first stream score!
+                </span>
             </div>
         </section>
 
