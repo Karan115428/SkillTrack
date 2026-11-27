@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillTrack - Student Registration</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-page">
+    <div class="auth-container wide">
+        <div class="auth-card">
+            <div class="brand-header">
+                <div class="brand-badge">🎓 Major Project • Phase 1</div>
+                <h1 class="brand-title">Skill<span>Track</span></h1>
+                <p class="brand-subtitle">Technical Skill Assessment &amp; Recommendation System<br>Student Account Registration</p>
+            </div>
+
+            <!-- Global Alert Box for Feedback -->
+            <div id="alertBox" class="alert-box" role="alert">
+                <span id="alertIcon"></span>
+                <span id="alertMessage"></span>
+            </div>
+
+            <form id="registrationForm" novalidate>
+                <div class="form-grid">
+                    <!-- 1. Full Name -->
+                    <div class="form-group form-full">
+                        <label for="fullName">Full Name *</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">👤</span>
+                            <input type="text" id="fullName" name="fullName" placeholder="e.g. Karan Dimri" required autocomplete="name">
+                        </div>
+                        <div class="field-error" id="fullNameError"></div>
+                    </div>
+
+                    <!-- 2. Email Address -->
+                    <div class="form-group form-full">
+                        <label for="email">Email Address *</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">✉️</span>
+                            <input type="email" id="email" name="email" placeholder="student@university.edu.in" required autocomplete="email">
+                        </div>
+                        <div class="field-error" id="emailError"></div>
+                    </div>
+
+                    <!-- 3. Password -->
+                    <div class="form-group">
+                        <label for="password">Password *</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">🔒</span>
+                            <input type="password" id="password" name="password" placeholder="At least 6 characters" required autocomplete="new-password">
+                            <button type="button" class="password-toggle-btn" data-target="password" title="Toggle password visibility">👁️</button>
+                        </div>
+                        <div class="field-error" id="passwordError"></div>
+                    </div>
+
+                    <!-- 4. Confirm Password -->
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password *</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">🔑</span>
+                            <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Re-type password" required autocomplete="new-password">
+                            <button type="button" class="password-toggle-btn" data-target="confirmPassword" title="Toggle password visibility">👁️</button>
+                        </div>
+                        <div class="field-error" id="confirmPasswordError"></div>
+                    </div>
+
+                    <!-- 5. College Name -->
+                    <div class="form-group form-full">
+                        <label for="collegeName">College / University Name *</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">🏛️</span>
+                            <input type="text" id="collegeName" name="collegeName" placeholder="e.g. Dev Bhoomi Uttarakhand University" required>
+                        </div>
+                        <div class="field-error" id="collegeNameError"></div>
+                    </div>
+
+                    <!-- 6. Course -->
+                    <div class="form-group">
+                        <label for="course">Course / Degree *</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">📚</span>
+                            <select id="course" name="course" required>
+                                <option value="" disabled selected>Select Course</option>
+                                <option value="B.Tech CSE">B.Tech - Computer Science & Engineering</option>
+                                <option value="B.Tech IT">B.Tech - Information Technology</option>
+                                <option value="B.Tech AI/ML">B.Tech - Artificial Intelligence & ML</option>
+                                <option value="BCA">BCA - Bachelor of Computer Applications</option>
+                                <option value="MCA">MCA - Master of Computer Applications</option>
+                                <option value="Other">Other Technical Degree</option>
+                            </select>
+                        </div>
+                        <div class="field-error" id="courseError"></div>
+                    </div>
+
+                    <!-- 7. Year of Study -->
+                    <div class="form-group">
+                        <label for="studyYear">Year of Study *</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">📅</span>
+                            <select id="studyYear" name="studyYear" required>
+                                <option value="" disabled selected>Select Year</option>
+                                <option value="1st Year">1st Year</option>
+                                <option value="2nd Year">2nd Year</option>
+                                <option value="3rd Year">3rd Year</option>
+                                <option value="4th Year">4th Year (Final Year)</option>
+                            </select>
+                        </div>
+                        <div class="field-error" id="studyYearError"></div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 24px;">
+                    <button type="submit" id="submitBtn" class="btn-primary">
+                        <span class="spinner" id="btnSpinner"></span>
+                        <span id="btnText">Create Account</span>
+                    </button>
+                </div>
+            </form>
+
+            <div class="auth-footer">
+                Already registered? <a href="login.html">Sign In Here</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/register.js"></script>
+</body>
+</html>

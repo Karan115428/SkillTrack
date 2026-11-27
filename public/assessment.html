@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillTrack - Technical Skill Assessment</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dashboard-layout">
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="dashboard.html" class="nav-brand">
+                <div class="nav-brand-logo">🎓</div>
+                <div class="nav-brand-text">Skill<span>Track</span></div>
+            </a>
+
+            <ul class="nav-menu">
+                <li><a href="dashboard.html" class="nav-link"><span>📊</span> Dashboard</a></li>
+                <li><a href="profiles.html" class="nav-link"><span>💼</span> Profiles</a></li>
+                <li><a href="assessment.html" class="nav-link active"><span>📝</span> Assessments</a></li>
+            </ul>
+
+            <div class="nav-user-info">
+                <div class="nav-avatar" id="navAvatar">S</div>
+                <span id="navUserName" style="color: #f8fafc; font-weight: 600; font-size: 0.9rem;">Student</span>
+                <button id="logoutBtn" class="btn-secondary btn-sm" title="Log out">
+                    <span>🚪</span> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Assessment Content -->
+    <main class="dashboard-content">
+        <!-- Assessment Profile Header Banner -->
+        <section class="welcome-hero">
+            <div class="welcome-info">
+                <div class="welcome-avatar-large" id="profileIconDisplay">📝</div>
+                <div>
+                    <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 6px;">
+                        <span class="status-pill" id="profileCatBadge">Assessment Portal</span>
+                        <span style="font-size: 0.8rem; color: #cbd5e1;">15 Questions • Topic-wise Evaluation</span>
+                    </div>
+                    <h1 class="welcome-title" id="assessmentProfileTitle">Loading Assessment...</h1>
+                    <p class="welcome-sub" id="assessmentProfileDesc">
+                        Preparing your technical skill evaluation...
+                    </p>
+                </div>
+            </div>
+            <div>
+                <a href="profiles.html" class="btn-secondary">
+                    <span>🔄</span> Change Profile
+                </a>
+            </div>
+        </section>
+
+        <!-- Assessment Workspace / Instructions Card -->
+        <section class="auth-card" style="max-width: 100%; border-radius: var(--radius-lg);">
+            <div style="margin-bottom: 24px;">
+                <h2 style="font-size: 1.3rem; font-weight: 700; color: #0f172a; margin-bottom: 6px;">
+                    📋 Assessment Guidelines &amp; Evaluated Topics
+                </h2>
+                <p style="color: var(--text-secondary); font-size: 0.92rem; line-height: 1.5;">
+                    This role assessment is designed according to the curriculum criteria specified in the project synopsis. Your responses will be evaluated topic-by-topic to identify skill gaps and generate personalized learning recommendations.
+                </p>
+            </div>
+
+            <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 20px; margin-bottom: 28px;">
+                <h3 style="font-size: 0.95rem; font-weight: 700; color: #334155; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.04em;">
+                    Topics Evaluated For This Role:
+                </h3>
+                <div class="profile-skills-list" id="assessmentSkillsList">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- Pre-Assessment Info Notice -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 30px;">
+                <div class="info-item">
+                    <div class="label">Total Questions</div>
+                    <div class="value" id="dispTotalQuestions">15 Questions</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">Evaluation Standard</div>
+                    <div class="value">Topic-Wise Scores</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">Proficiency Threshold</div>
+                    <div class="value">&ge; 75% Strong Area</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">Skill Gap Threshold</div>
+                    <div class="value">&lt; 60% Needs Focus</div>
+                </div>
+            </div>
+
+            <!-- Start Action Card -->
+            <div id="assessmentActionArea" style="text-align: center; padding: 30px 20px; background: linear-gradient(135deg, rgba(79, 70, 229, 0.05), rgba(139, 92, 246, 0.05)); border: 1.5px dashed var(--primary); border-radius: var(--radius-md);">
+                <h3 style="font-size: 1.25rem; font-weight: 800; color: #0f172a; margin-bottom: 8px;">
+                    Ready to Evaluate Your Technical Readiness?
+                </h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; max-width: 520px; margin: 0 auto 20px auto;">
+                    Click below to begin the assessment. Your answers will be verified, recorded into MySQL, and mapped directly to your personalized student dashboard.
+                </p>
+                <button id="btnTakeAssessment" class="btn-primary" style="padding: 14px 32px; font-size: 1.05rem;">
+                    <span class="spinner" id="assessSpinner"></span>
+                    <span id="assessBtnText">🚀 Begin Technical Assessment</span>
+                </button>
+            </div>
+
+            <!-- Assessment Result Display (Hidden initially, shown after submission) -->
+            <div id="assessmentResultCard" style="display: none; margin-top: 24px; padding: 28px; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: var(--radius-md); animation: fadeIn 0.3s ease-in-out;">
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 20px;">
+                    <div>
+                        <span class="status-pill" style="margin-bottom: 6px;">✅ Assessment Completed</span>
+                        <h2 style="font-size: 1.5rem; color: #166534; font-weight: 800;">
+                            Your Assessment Has Been Evaluated!
+                        </h2>
+                        <p style="color: #15803d; font-size: 0.92rem;">
+                            Your score, topic-wise gap breakdown, and personalized recommendations have been stored in MySQL.
+                        </p>
+                    </div>
+                    <div>
+                        <a href="dashboard.html" class="btn-primary">
+                            <span>📊</span> View Updated Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/assessment.js"></script>
+</body>
+</html>

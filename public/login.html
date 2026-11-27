@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillTrack - Student Login</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="brand-header">
+                <div class="brand-badge">🎓 Major Project • Phase 1</div>
+                <h1 class="brand-title">Skill<span>Track</span></h1>
+                <p class="brand-subtitle">Technical Skill Assessment &amp; Recommendation System<br>Sign in to your student account</p>
+            </div>
+
+            <!-- Global Alert Box -->
+            <div id="alertBox" class="alert-box" role="alert">
+                <span id="alertIcon"></span>
+                <span id="alertMessage"></span>
+            </div>
+
+            <form id="loginForm" novalidate>
+                <!-- 1. Email Address -->
+                <div class="form-group">
+                    <label for="email">Email Address *</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">✉️</span>
+                        <input type="email" id="email" name="email" placeholder="student@university.edu.in" required autocomplete="email">
+                    </div>
+                    <div class="field-error" id="emailError"></div>
+                </div>
+
+                <!-- 2. Password -->
+                <div class="form-group">
+                    <label for="password">Password *</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🔒</span>
+                        <input type="password" id="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+                        <button type="button" class="password-toggle-btn" data-target="password" title="Toggle password visibility">👁️</button>
+                    </div>
+                    <div class="field-error" id="passwordError"></div>
+                </div>
+
+                <!-- 3. Remember Me (optional) -->
+                <div class="form-options">
+                    <label class="remember-label" for="rememberMe">
+                        <input type="checkbox" id="rememberMe" name="rememberMe">
+                        <span>Remember Me</span>
+                    </label>
+                </div>
+
+                <!-- 4. Login button -->
+                <button type="submit" id="submitBtn" class="btn-primary">
+                    <span class="spinner" id="btnSpinner"></span>
+                    <span id="btnText">Sign In</span>
+                </button>
+            </form>
+
+            <!-- 5. Link to Registration page -->
+            <div class="auth-footer">
+                Don't have an account yet? <a href="register.html">Register Here</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/login.js"></script>
+</body>
+</html>

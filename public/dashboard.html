@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillTrack - Student Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dashboard-layout">
+    <!-- 8. Top Navigation with Dashboard, Profiles, Assessments and Logout -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="dashboard.html" class="nav-brand">
+                <div class="nav-brand-logo">🎓</div>
+                <div class="nav-brand-text">Skill<span>Track</span></div>
+            </a>
+
+            <ul class="nav-menu">
+                <li><a href="dashboard.html" class="nav-link active"><span>📊</span> Dashboard</a></li>
+                <li><a href="profiles.html" class="nav-link"><span>💼</span> Profiles</a></li>
+                <li><a href="assessment.html" class="nav-link"><span>📝</span> Assessments</a></li>
+            </ul>
+
+            <div class="nav-user-info">
+                <div class="nav-avatar" id="navAvatar">S</div>
+                <span id="navUserName" style="color: #f8fafc; font-weight: 600; font-size: 0.9rem;">Student</span>
+                <button id="logoutBtn" class="btn-secondary btn-sm" title="Log out of SkillTrack">
+                    <span>🚪</span> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Dashboard Container -->
+    <main class="dashboard-content" id="dashboard">
+        <!-- 1 & 2: Logged-in Student Name and Welcome Message Hero Banner -->
+        <section class="welcome-hero">
+            <div class="welcome-info">
+                <div class="welcome-avatar-large" id="welcomeAvatar">S</div>
+                <div>
+                    <h1 class="welcome-title" id="welcomeTitle">Welcome, Student! 👋</h1>
+                    <p class="welcome-sub" id="welcomeSub">
+                        Track your technical proficiency, assess role readiness, and follow personalized learning roadmaps.
+                    </p>
+                    <div class="student-meta-chips" id="studentMetaChips">
+                        <span class="meta-chip">🏛️ <span id="chipCollege">Loading college...</span></span>
+                        <span class="meta-chip">📚 <span id="chipCourse">Loading course...</span></span>
+                        <span class="meta-chip">📅 <span id="chipYear">Loading year...</span></span>
+                        <span class="meta-chip" id="chipTargetProfile" style="background: rgba(16, 185, 129, 0.25); color: #86efac; border: 1px solid rgba(134, 239, 172, 0.35);">
+                            🎯 Target: <span id="chipProfileVal">Select Profile Below</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <a href="#profilesSection" class="btn-primary">
+                    <span>🚀</span> Start Assessment
+                </a>
+            </div>
+        </section>
+
+        <!-- KPI Summary Cards Row (5. Latest Assessment Score, Total Assessments, Skill Metrics) -->
+        <section class="stats-grid">
+            <!-- 5. Latest Assessment Score -->
+            <div class="stat-card">
+                <div class="stat-icon primary">🎯</div>
+                <div class="stat-details">
+                    <div class="stat-label">Latest Assessment Score</div>
+                    <div class="stat-value" id="statLatestScore">--</div>
+                    <div class="stat-sub" id="statLatestProfile">No attempts yet</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon info">📑</div>
+                <div class="stat-details">
+                    <div class="stat-label">Total Completed Tests</div>
+                    <div class="stat-value" id="statTotalTests">0</div>
+                    <div class="stat-sub">Across technical profiles</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon success">🌟</div>
+                <div class="stat-details">
+                    <div class="stat-label">Strong Skills</div>
+                    <div class="stat-value" id="statStrongSkills">0</div>
+                    <div class="stat-sub">Score &ge; 75%</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon warning">💡</div>
+                <div class="stat-details">
+                    <div class="stat-label">Areas to Focus</div>
+                    <div class="stat-value" id="statWeakSkills">0</div>
+                    <div class="stat-sub">Identified skill gaps</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Available Job Profiles Section (MERN, Java, Python, Frontend, Backend, Full Stack) -->
+        <section id="profilesSection">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title"><span>💼</span> Available Technical Profiles</h2>
+                    <p class="section-desc">Choose a role to evaluate your competencies against standard curriculum requirements</p>
+                </div>
+            </div>
+
+            <div class="profiles-grid" id="profilesContainer">
+                <!-- Dynamically loaded from MySQL /api/dashboard/summary -->
+                <div style="grid-column: 1 / -1; text-align: center; color: #cbd5e1; padding: 20px;">
+                    Loading job profiles from database...
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Strongest and Weakest Skills Section -->
+        <section>
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title"><span>📊</span> Skill Gap Analysis</h2>
+                    <p class="section-desc">Topic-wise breakdown comparing your mastery against threshold benchmarks</p>
+                </div>
+            </div>
+
+            <div class="analysis-grid">
+                <!-- Strongest Skills -->
+                <div class="analysis-card">
+                    <div class="analysis-header">
+                        <div class="analysis-header-title" style="color: #15803d;">
+                            <span>🌟</span> Strongest Technical Areas
+                        </div>
+                        <span class="meta-chip" style="background: #dcfce7; color: #166534;">Proficient</span>
+                    </div>
+                    <div id="strongSkillsList" class="analysis-list">
+                        <!-- Filled dynamically or shows empty state -->
+                    </div>
+                </div>
+
+                <!-- Weakest Skills -->
+                <div class="analysis-card">
+                    <div class="analysis-header">
+                        <div class="analysis-header-title" style="color: #b45309;">
+                            <span>🎯</span> Areas Requiring Improvement
+                        </div>
+                        <span class="meta-chip" style="background: #fef3c7; color: #92400e;">Needs Attention</span>
+                    </div>
+                    <div id="weakSkillsList" class="analysis-list">
+                        <!-- Filled dynamically or shows empty state -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. Recommended Learning Topics Section -->
+        <section>
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title"><span>💡</span> Recommended Learning Topics</h2>
+                    <p class="section-desc">Personalized study guidance and prerequisite concepts tailored to your identified gaps</p>
+                </div>
+            </div>
+
+            <div class="recommendations-grid" id="recommendationsContainer">
+                <!-- Loaded dynamically or shows clean empty state -->
+            </div>
+        </section>
+
+        <!-- 4. Assessment History Section -->
+        <section id="assessmentsSection">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title"><span>📝</span> Assessment History</h2>
+                    <p class="section-desc">Log of your completed technical assessments and performance records</p>
+                </div>
+            </div>
+
+            <div class="history-card" id="historyCard">
+                <table class="custom-table" id="historyTable" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th>Profile / Role</th>
+                            <th>Date Attempted</th>
+                            <th>Questions</th>
+                            <th>Score</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody">
+                        <!-- Filled dynamically -->
+                    </tbody>
+                </table>
+
+                <div id="historyEmpty" class="empty-box">
+                    <div class="empty-icon">📋</div>
+                    <h3 class="empty-title">No Assessments Completed Yet</h3>
+                    <p class="empty-desc">
+                        Select any of the available technical profiles above to attempt your first assessment. Your scores, strengths, and recommended study roadmap will appear here!
+                    </p>
+                    <a href="#profilesSection" class="btn-primary btn-sm">Explore Job Profiles</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

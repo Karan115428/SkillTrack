@@ -1,0 +1,27 @@
+{
+  "name": "skilltrack",
+  "version": "1.0.0",
+  "description": "SkillTrack - Technical Skill Assessment and Recommendation System (Phase 1: Student Registration and Login)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/auth_inprocess.test.js && node tests/dashboard.test.js",
+    "test:auth": "node tests/auth_inprocess.test.js",
+    "test:dashboard": "node tests/dashboard.test.js"
+  },
+  "keywords": [
+    "skilltrack",
+    "assessment",
+    "recommendation",
+    "authentication"
+  ],
+  "author": "Karan Dimri, Nirmal Mamgai, Pranjali Priya",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "mysql2": "^3.12.0"
+  }
+}
