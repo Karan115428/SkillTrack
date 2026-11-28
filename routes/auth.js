@@ -114,9 +114,12 @@ router.post('/register', async (req, res) => {
 
     } catch (err) {
         console.error('Registration server error:', err);
+        const message = err.code === 'ECONNREFUSED'
+            ? 'Database connection refused. Please start MySQL in XAMPP and try again.'
+            : 'An unexpected server error occurred during registration. Please try again.';
         return res.status(500).json({
             success: false,
-            message: 'An unexpected server error occurred during registration. Please try again.'
+            message
         });
     }
 });
@@ -195,9 +198,12 @@ router.post('/login', async (req, res) => {
 
     } catch (err) {
         console.error('Login server error:', err);
+        const message = err.code === 'ECONNREFUSED'
+            ? 'Database connection refused. Please start MySQL in XAMPP and try again.'
+            : 'An unexpected server error occurred during login. Please try again.';
         return res.status(500).json({
             success: false,
-            message: 'An unexpected server error occurred during login. Please try again.'
+            message
         });
     }
 });

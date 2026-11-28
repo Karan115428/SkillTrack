@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnSpinner = document.getElementById('btnSpinner');
     const btnText = document.getElementById('btnText');
     const alertBox = document.getElementById('alertBox');
-    const alertIcon = document.getElementById('alertIcon');
+    const alertIconSvg = document.getElementById('alertIconSvg');
     const alertMessage = document.getElementById('alertMessage');
 
     // Toggle password visibility
@@ -13,12 +13,16 @@ document.addEventListener('DOMContentLoaded', () => {
         button.addEventListener('click', () => {
             const targetId = button.getAttribute('data-target');
             const targetInput = document.getElementById(targetId);
+            const eyeIcon = button.querySelector('.eye-icon');
+            const eyeOffIcon = button.querySelector('.eye-off-icon');
             if (targetInput.type === 'password') {
                 targetInput.type = 'text';
-                button.textContent = '🙈';
+                if (eyeIcon) eyeIcon.style.display = 'none';
+                if (eyeOffIcon) eyeOffIcon.style.display = 'block';
             } else {
                 targetInput.type = 'password';
-                button.textContent = '👁️';
+                if (eyeIcon) eyeIcon.style.display = 'block';
+                if (eyeOffIcon) eyeOffIcon.style.display = 'none';
             }
         });
     });
@@ -27,7 +31,11 @@ document.addEventListener('DOMContentLoaded', () => {
     function showAlert(message, type = 'error') {
         alertBox.style.display = 'flex';
         alertBox.className = `alert-box alert-${type}`;
-        alertIcon.textContent = type === 'error' ? '⚠️' : '✅';
+        if (alertIconSvg) {
+            alertIconSvg.innerHTML = type === 'error'
+                ? '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>'
+                : '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>';
+        }
         alertMessage.textContent = message;
         alertBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
