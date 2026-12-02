@@ -180,6 +180,12 @@ async function initDatabase() {
             `, [p.slug, p.title, p.category, p.description, p.icon, p.skills, p.question_count]);
         }
 
+        // Remove any legacy profiles that do not have a generated question bank
+        const activeSlugs = requiredProfiles.map(p => p.slug);
+        const placeholders = activeSlugs.map(() => '?').join(', ');
+        await pool.query(`DELETE FROM job_profiles WHERE slug NOT IN (${placeholders})`, activeSlugs);
+        await pool.query('UPDATE users SET selected_profile_id = NULL WHERE selected_profile_id IS NOT NULL AND selected_profile_id NOT IN (SELECT id FROM job_profiles)');
+
         console.log('✅ MySQL Database & all tables initialized successfully (4 job profiles synchronized).');
     } catch (err) {
         console.error('⚠️ Database initialization warning:', err.message);

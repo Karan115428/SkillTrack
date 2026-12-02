@@ -75,7 +75,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         welcomeAvatar.textContent = initial;
         navUserName.textContent = student.full_name;
 
-        welcomeTitle.textContent = `Welcome back, ${student.full_name}! 👋`;
+        welcomeTitle.textContent = 'Welcome back!';
         chipCollege.textContent = student.college_name || 'DBUU';
         chipCourse.textContent = student.course || 'B.Tech CSE';
         chipYear.textContent = student.study_year || '4th Year';

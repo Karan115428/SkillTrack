@@ -45,13 +45,13 @@ router.get('/summary', async (req, res) => {
             return res.status(404).json({ success: false, message: 'Student record not found.' });
         }
 
-        // 2. Fetch available job profiles
+        // 2. Fetch available job profiles (only those with an active question bank)
         let profiles = [];
         try {
             const [profileRows] = await pool.query(
                 'SELECT id, slug, title, category, description, icon, skills, question_count FROM job_profiles ORDER BY id ASC'
             );
-            profiles = profileRows;
+            profiles = profileRows.filter(p => Boolean(QUESTION_BANKS[p.slug]));
         } catch (err) {
             console.warn('Profiles fetch warning:', err.message);
         }
@@ -227,9 +227,10 @@ router.get('/summary', async (req, res) => {
 // -------------------------------------------------------------
 router.get('/profiles', async (req, res) => {
     try {
-        const [profiles] = await pool.query(
+        const [profileRows] = await pool.query(
             'SELECT id, slug, title, category, description, icon, skills, question_count FROM job_profiles ORDER BY id ASC'
         );
+        const profiles = profileRows.filter(p => Boolean(QUESTION_BANKS[p.slug]));
         return res.json({ success: true, profiles });
     } catch (err) {
         console.error('Job profiles error:', err);
