@@ -1,10 +1,7 @@
 # SkillTrack – Technical Skill Assessment and Recommendation System
 ## Phase 1: Student Registration and Login Authentication
 
-**Institution:** Dev Bhoomi Uttarakhand University (DBUU)  
-**Department:** Computer Science & Engineering (School of Engineering & Computing)  
-**Authors:** Karan Dimri (23BTCSE0370), Nirmal Mamgai (23BTCSE0015), Pranjali Priya (23BTCSE0126)  
-**Supervisor:** Mr. Mukesh Rajput, Professor, CSE Department  
+
 
 ---
 
