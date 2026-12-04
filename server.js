@@ -27,7 +27,7 @@ app.use(session({
 }));
 
 // Route guard for authenticated pages
-app.get(['/dashboard', '/dashboard.html', '/profiles', '/profiles.html', '/assessment', '/assessment.html'], (req, res, next) => {
+app.get(['/dashboard', '/dashboard.html', '/profiles', '/profiles.html', '/profile', '/profile.html', '/assessment', '/assessment.html'], (req, res, next) => {
     if (!req.session || !req.session.user) {
         return res.redirect('/login.html');
     }

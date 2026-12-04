@@ -204,16 +204,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             `).join('');
         }
 
-        // Weakest skills
+        // Weakest skills — hide card if no areas of improvement found
+        const weakSkillsCard = document.getElementById('weakSkillsCard');
         if (weakest.length === 0) {
-            weakSkillsList.innerHTML = `
-                <div class="empty-box" style="padding: 24px;">
-                    <div class="empty-icon" style="font-size: 1.8rem;">🎯</div>
-                    <div class="empty-title" style="font-size: 0.95rem;">No Skill Gaps Identified</div>
-                    <p class="empty-desc" style="font-size: 0.82rem; margin-bottom: 0;">Once you attempt an assessment, topics requiring improvement will be highlighted here.</p>
-                </div>
-            `;
+            if (weakSkillsCard) weakSkillsCard.style.display = 'none';
+            weakSkillsList.innerHTML = '';
         } else {
+            if (weakSkillsCard) weakSkillsCard.style.display = '';
             weakSkillsList.innerHTML = weakest.map(w => `
                 <div class="skill-progress-item">
                     <div class="skill-progress-label">
@@ -243,16 +240,26 @@ document.addEventListener('DOMContentLoaded', async () => {
             return;
         }
 
-        recommendationsContainer.innerHTML = recommendations.map(r => `
-            <div class="rec-card">
-                <div class="rec-topic">
-                    <span>📌</span> ${escapeHtml(r.topic_name)}
+        recommendationsContainer.innerHTML = recommendations.map(r => {
+            const points = String(r.recommended_action || '')
+                .split(/\n+/)
+                .map(p => p.trim())
+                .filter(Boolean);
+            const listHtml = points.length > 1
+                ? `<ul style="margin: 6px 0 0 18px; padding: 0; display: flex; flex-direction: column; gap: 5px;">${points.map(pt => `<li>${escapeHtml(pt)}</li>`).join('')}</ul>`
+                : escapeHtml(r.recommended_action);
+
+            return `
+                <div class="rec-card">
+                    <div class="rec-topic">
+                        ${escapeHtml(r.topic_name)}
+                    </div>
+                    <div class="rec-action">
+                        ${listHtml}
+                    </div>
                 </div>
-                <div class="rec-action">
-                    ${escapeHtml(r.recommended_action)}
-                </div>
-            </div>
-        `).join('');
+            `;
+        }).join('');
     }
 
     // 4. Assessment History

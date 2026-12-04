@@ -601,11 +601,23 @@ function getClientQuestions(profileSlug) {
     const profileBank = QUESTION_BANKS[profileSlug];
     if (!profileBank) return null;
 
+    return sanitizeQuestionsForClient(
+        profileSlug,
+        profileBank.title,
+        profileBank.timeLimitMinutes,
+        profileBank.questions
+    );
+}
+/**
+ * Sanitize a list of questions for client delivery (strips correct & explanation)
+ */
+function sanitizeQuestionsForClient(profileSlug, title, timeLimitMinutes, questions) {
     return {
-        title: profileBank.title,
-        timeLimitMinutes: profileBank.timeLimitMinutes,
-        totalQuestions: profileBank.questions.length,
-        questions: profileBank.questions.map((q, idx) => ({
+        profileSlug,
+        title,
+        timeLimitMinutes,
+        totalQuestions: questions.length,
+        questions: questions.map((q, idx) => ({
             id: q.id,
             index: idx + 1,
             topic: q.topic,
@@ -617,15 +629,9 @@ function getClientQuestions(profileSlug) {
 }
 
 /**
- * Evaluate submitted answers against correct answers
+ * Evaluate submitted answers against a specific question array
  */
-function evaluateAssessment(profileSlug, submittedAnswers = {}) {
-    const profileBank = QUESTION_BANKS[profileSlug];
-    if (!profileBank) {
-        throw new Error(`Profile ${profileSlug} not found in question bank`);
-    }
-
-    const questions = profileBank.questions;
+function evaluateAssessmentFromQuestions(profileSlug, profileTitle, questions, submittedAnswers = {}) {
     let correctCount = 0;
     const topicStats = {};
     const questionReview = [];
@@ -710,13 +716,13 @@ function evaluateAssessment(profileSlug, submittedAnswers = {}) {
     // If student did great on all topics, add an advanced recommendation
     if (recommendations.length === 0) {
         recommendations.push({
-            topic: `${profileBank.title} Mastery`,
-            action: `Exceptional performance across all ${profileBank.title} core topics! Proceed to building production capstone projects and practicing system design interviews.`
+            topic: `${profileTitle} Mastery`,
+            action: `Exceptional performance across all ${profileTitle} core topics! Proceed to building production capstone projects and practicing system design interviews.`
         });
     }
 
     return {
-        profileTitle: profileBank.title,
+        profileTitle,
         profileSlug,
         totalQuestions,
         correctAnswers: correctCount,
@@ -733,29 +739,29 @@ function evaluateAssessment(profileSlug, submittedAnswers = {}) {
  */
 function generateRecommendation(profileSlug, topic, score) {
     const recMap = {
-        'Java Core & OOP': 'Deepen understanding of polymorphism, abstract classes vs interfaces, covariant returns, and immutability design patterns.',
-        'Collections Framework': 'Practice using Java Collections under concurrent loads. Master HashMap internal bucketing, TreeMap red-black trees, and ConcurrentHashMap locking mechanisms.',
-        'Exception Handling': 'Review checked vs unchecked exceptions, try-with-resources statement lifecycle, and custom application error architectures.',
-        'Multithreading & Concurrency': 'Study Java Memory Model (JMM), thread lifecycle, volatile memory visibility barriers, and ExecutorService thread pooling.',
-        'Algorithms & Data Structures': 'Practice two-pointer techniques, fast-slow pointers, binary search variations, and heap-based priority queues.',
+        'Java Core & OOP': 'Compare abstract classes vs interfaces and when to use each.\nPractice method overloading vs overriding with covariant return types.\nImplement immutable classes using final fields and defensive copies.',
+        'Collections Framework': 'Compare ArrayList, LinkedList, HashSet, and TreeSet time complexities.\nStudy HashMap internal bucketing, equals/hashCode contract, and collisions.\nPractice thread-safe collections like ConcurrentHashMap.',
+        'Exception Handling': 'Differentiate checked vs unchecked exceptions and exception hierarchy.\nUse try-with-resources for AutoCloseable resource management.\nDesign custom domain exceptions with meaningful error messages.',
+        'Multithreading & Concurrency': 'Review Java Memory Model (JMM), volatile visibility, and synchronized blocks.\nPractice thread lifecycle states and deadlock prevention.\nBuild worker pools using ExecutorService and CompletableFuture.',
+        'Algorithms & Data Structures': 'Practice two-pointer and fast-slow pointer patterns.\nMaster binary search variations on sorted/rotated arrays.\nSolve priority queue (Heap) and sliding window problems.',
 
-        'Python Fundamentals & Data Types': 'Master Python slicing paradigms, mutable vs immutable object models, hashable dictionary key requirements, and memory reference counts.',
-        'OOP & Magic Methods': 'Explore Python dunder methods (__str__, __repr__, __eq__, __hash__) and practice multi-inheritance using the C3 Linearization MRO algorithm.',
-        'Iterators, Generators & Decorators': 'Build memory-efficient generators yielding data streams and write reusable decorators leveraging @functools.wraps.',
-        'Exception Handling & File I/O': 'Practice custom exception hierarchies and context managers using `with` and the __enter__/__exit__ protocol for safe resource management.',
-        'Data Structures & Algorithms': 'Analyze time and space complexities using Timsort principles and build custom linked lists and hash tables.',
+        'Python Fundamentals & Data Types': 'Master list/string slicing, shallow vs deep copy, and mutability.\nUnderstand hashable dictionary keys and set operations.\nReview reference counting and garbage collection basics.',
+        'OOP & Magic Methods': 'Implement dunder methods (__str__, __repr__, __eq__, __hash__).\nPractice multiple inheritance and C3 Linearization (MRO).\nUse @property decorators for clean encapsulation.',
+        'Iterators, Generators & Decorators': 'Build memory-efficient generators using yield for large streams.\nWrite reusable decorators preserving metadata with @functools.wraps.\nUnderstand iterator protocol (__iter__ and __next__).',
+        'Exception Handling & File I/O': 'Create custom exception hierarchies for clean error handling.\nUse context managers (with statement) and __enter__/__exit__.\nPractice safe file reading/writing with encoding and error handling.',
+        'Data Structures & Algorithms': 'Analyze time/space complexity of Timsort and built-in operations.\nImplement linked lists, stacks, queues, and hash tables from scratch.\nPractice recursion and memoization techniques.',
 
-        'JSX & Component Architecture': 'Refine component hierarchy, separate presentation from container components, and ensure correct usage of stable reconciliation keys.',
-        'React Hooks': 'Master useEffect dependency arrays, cleanup functions, and functional state updates with prevState chaining.',
-        'State Management & Context API': 'Learn when to split React Context to prevent cascading re-renders, and practice predictable state reducers via useReducer.',
-        'Component Lifecycle & Performance': 'Utilize React.memo, useCallback, and useMemo selectively to eliminate redundant rendering cycles in heavy component trees.',
-        'Routing & Asynchronous Data Fetching': 'Integrate AbortController with fetch requests to prevent race conditions and implement Suspense boundaries for loading states.',
+        'JSX & Component Architecture': 'Separate presentational and container components cleanly.\nUse stable, unique keys in lists instead of array indices.\nAvoid prop drilling by composing components effectively.',
+        'React Hooks': 'Master useEffect dependency arrays and cleanup functions.\nUse functional state updates (prev => ...) for async/batched updates.\nExtract reusable logic into custom hooks.',
+        'State Management & Context API': 'Split React Contexts to prevent unnecessary cascading re-renders.\nUse useReducer for complex, predictable state transitions.\nKeep state as local as possible before lifting it up.',
+        'Component Lifecycle & Performance': 'Profile renders using React DevTools Profiler.\nApply React.memo, useCallback, and useMemo only where measured.\nLazy-load heavy routes/components with React.lazy and Suspense.',
+        'Routing & Asynchronous Data Fetching': 'Cancel stale fetch requests using AbortController in useEffect cleanup.\nHandle loading, error, and empty states consistently.\nUse React Suspense boundaries for async UI fallbacks.',
 
-        'Frontend Architecture & State': 'Study Server-Side Rendering (SSR) hydration, modern SPA architecture, and secure cookie storage patterns.',
-        'REST API & Express Middleware': 'Implement robust Express middleware pipelines, consistent error handling middleware, and standard REST HTTP status codes.',
-        'SQL & Relational Database Design': 'Practice database normalization (1NF, 2NF, 3NF), parameterized query binding, and indexing strategies for frequent join queries.',
-        'Authentication & Web Security': 'Implement secure session management, salted bcrypt hashing, strict CORS policies, and protection against XSS and CSRF attacks.',
-        'System Design & Scalability': 'Learn caching architectures using Redis, idempotent REST API design, horizontal scaling, and asynchronous background worker queues.'
+        'Frontend Architecture & State': 'Compare SSR vs CSR/SPA trade-offs for SEO and First Contentful Paint.\nStructure modular frontend state and reusable API client helpers.\nOptimize asset loading and browser caching headers.',
+        'REST API & Express Middleware': 'Design RESTful endpoints with proper HTTP methods (GET/POST/PUT/DELETE).\nImplement centralized Express error-handling and validation middleware.\nReturn consistent JSON status codes (200, 201, 400, 401, 404, 500).',
+        'SQL & Relational Database Design': 'Normalize tables (1NF, 2NF, 3NF) and define foreign key constraints.\nAlways use parameterized queries (?) to prevent SQL injection.\nAdd indexes on frequently queried/joined columns.',
+        'Authentication & Web Security': 'Hash passwords with bcrypt and store sessions in HttpOnly cookies.\nConfigure strict CORS policies and validate all user inputs.\nProtect against XSS (escaping) and CSRF attacks.',
+        'System Design & Scalability': 'Design idempotent APIs and use Redis caching for hot reads.\nOffload heavy tasks to asynchronous background worker queues.\nPlan horizontal scaling with stateless services and load balancing.'
     };
 
     const action = recMap[topic] || `Review core documentation and practical exercises for ${topic} to bridge this skill gap (current score: ${score}%).`;
@@ -765,8 +771,21 @@ function generateRecommendation(profileSlug, topic, score) {
     };
 }
 
+/**
+ * Evaluate submitted answers against static QUESTION_BANKS
+ */
+function evaluateAssessment(profileSlug, submittedAnswers = {}) {
+    const profileBank = QUESTION_BANKS[profileSlug];
+    if (!profileBank) {
+        throw new Error(`Profile ${profileSlug} not found in question bank`);
+    }
+    return evaluateAssessmentFromQuestions(profileSlug, profileBank.title, profileBank.questions, submittedAnswers);
+}
+
 module.exports = {
     QUESTION_BANKS,
     getClientQuestions,
-    evaluateAssessment
+    sanitizeQuestionsForClient,
+    evaluateAssessment,
+    evaluateAssessmentFromQuestions
 };

@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SkillTrack - Student Dashboard</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body class="dashboard-layout">
     <!-- 8. Top Navigation with Dashboard, Profiles, Assessments and Logout -->
     <nav class="navbar">
@@ -24,8 +26,11 @@
             <div class="nav-user-info">
                 <div class="nav-avatar" id="navAvatar">S</div>
                 <span id="navUserName" style="color: #f8fafc; font-weight: 600; font-size: 0.9rem;">Student</span>
+                <a href="profile.html" class="btn-secondary btn-sm" title="Manage your profile">
+                    Profile
+                </a>
                 <button id="logoutBtn" class="btn-secondary btn-sm" title="Log out of SkillTrack">
-                     Logout
+                    Logout
                 </button>
             </div>
         </div>
@@ -38,27 +43,25 @@
             <div class="welcome-info">
                 <div class="welcome-avatar-large" id="welcomeAvatar">S</div>
                 <div>
-                    <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 6px; flex-wrap: wrap;">
-                        <span class="readiness-pill readiness-untested" id="studentStatusPill">Status: Untested</span>
-                        <span style="font-size: 0.8rem; color: #cbd5e1;">Continuous Skill Verification</span>
-                    </div>
                     <h1 class="welcome-title" id="welcomeTitle">Welcome, Student!</h1>
                     <p class="welcome-sub" id="welcomeSub">
-                        Track your technical proficiency, assess role readiness, and follow personalized learning roadmaps.
+                        Track your technical proficiency, assess role readiness, and follow personalized learning
+                        roadmaps.
                     </p>
                     <div class="student-meta-chips" id="studentMetaChips">
                         <span class="meta-chip"> <span id="chipCollege">Loading college...</span></span>
                         <span class="meta-chip"> <span id="chipCourse">Loading course...</span></span>
                         <span class="meta-chip"> <span id="chipYear">Loading year...</span></span>
-                        <span class="meta-chip" id="chipTargetProfile" style="background: rgba(16, 185, 129, 0.25); color: #86efac; border: 1px solid rgba(134, 239, 172, 0.35);">
-                             Stream: <span id="chipProfileVal">Select Profile Below</span>
+                        <span class="meta-chip" id="chipTargetProfile"
+                            style="background: rgba(16, 185, 129, 0.25); color: #86efac; border: 1px solid rgba(134, 239, 172, 0.35);">
+                            Stream: <span id="chipProfileVal">Select Profile Below</span>
                         </span>
                     </div>
                 </div>
             </div>
             <div>
                 <a href="#profilesSection" class="btn-primary">
-                     Take Assessment
+                    Take Assessment
                 </a>
             </div>
         </section>
@@ -125,7 +128,8 @@
             <div class="section-header">
                 <div>
                     <h2 class="section-title"><span>💼</span> Available Technical Profiles</h2>
-                    <p class="section-desc">Choose a role to evaluate your competencies against standard curriculum requirements</p>
+                    <p class="section-desc">Choose a role to evaluate your competencies against standard curriculum
+                        requirements</p>
                 </div>
             </div>
 
@@ -161,7 +165,7 @@
                 </div>
 
                 <!-- Weakest Skills -->
-                <div class="analysis-card">
+                <div class="analysis-card" id="weakSkillsCard">
                     <div class="analysis-header">
                         <div class="analysis-header-title" style="color: #b45309;">
                             <span>🎯</span> Areas Requiring Improvement
@@ -180,7 +184,8 @@
             <div class="section-header">
                 <div>
                     <h2 class="section-title"><span>💡</span> Recommended Learning Topics</h2>
-                    <p class="section-desc">Personalized study guidance and prerequisite concepts tailored to your identified gaps</p>
+                    <p class="section-desc">Personalized study guidance and prerequisite concepts tailored to your
+                        identified gaps</p>
                 </div>
             </div>
 
@@ -218,7 +223,8 @@
                     <div class="empty-icon">📋</div>
                     <h3 class="empty-title">No Assessments Completed Yet</h3>
                     <p class="empty-desc">
-                        Select any of the available technical profiles above to attempt your first assessment. Your scores, strengths, and recommended study roadmap will appear here!
+                        Select any of the available technical profiles above to attempt your first assessment. Your
+                        scores, strengths, and recommended study roadmap will appear here!
                     </p>
                     <a href="#profilesSection" class="btn-primary btn-sm">Explore Job Profiles</a>
                 </div>
@@ -228,4 +234,5 @@
 
     <script src="js/dashboard.js"></script>
 </body>
+
 </html>

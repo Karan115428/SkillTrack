@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SkillTrack - Job Profile Selection</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body class="dashboard-layout">
     <!-- Navigation Bar -->
     <nav class="navbar">
@@ -16,16 +18,16 @@
             </a>
 
             <ul class="nav-menu">
-                <li><a href="dashboard.html" class="nav-link"><span>📊</span> Dashboard</a></li>
-                <li><a href="profiles.html" class="nav-link active"><span>💼</span> Profiles</a></li>
-                <li><a href="assessment.html" class="nav-link"><span>📝</span> Assessments</a></li>
+                <li><a href="dashboard.html" class="nav-link"> Dashboard</a></li>
+                <li><a href="profiles.html" class="nav-link active">Profiles</a></li>
+                <li><a href="assessment.html" class="nav-link">Assessments</a></li>
             </ul>
 
             <div class="nav-user-info">
                 <div class="nav-avatar" id="navAvatar">S</div>
                 <span id="navUserName" style="color: #f8fafc; font-weight: 600; font-size: 0.9rem;">Student</span>
                 <button id="logoutBtn" class="btn-secondary btn-sm" title="Log out">
-                    <span>🚪</span> Logout
+                    Logout
                 </button>
             </div>
         </div>
@@ -35,13 +37,15 @@
     <main class="dashboard-content">
         <section class="welcome-hero">
             <div class="welcome-info">
-                <div class="welcome-avatar-large" style="background: linear-gradient(135deg, #4f46e5, #06b6d4);">💼</div>
+                <div class="welcome-avatar-large" style="background: linear-gradient(135deg, #4f46e5, #06b6d4);">💼
+                </div>
                 <div>
                     <h1 class="welcome-title">Job Profile Selection</h1>
                     <p class="welcome-sub">
                         Select a career path to assess your technical readiness against industry standards.
                     </p>
-                    <div class="student-meta-chips" id="selectedProfileChipContainer" style="display: none; margin-top: 10px;">
+                    <div class="student-meta-chips" id="selectedProfileChipContainer"
+                        style="display: none; margin-top: 10px;">
                         <span class="meta-chip" style="background: #dcfce7; color: #166534; font-weight: 700;">
                             ✅ Currently Selected: <span id="currentProfileName">None</span>
                         </span>
@@ -60,7 +64,8 @@
             <div class="section-header">
                 <div>
                     <h2 class="section-title"><span>🎯</span> Select Your Target Job Profile</h2>
-                    <p class="section-desc">Choose one of the 4 technical profiles below to begin targeted skill evaluation</p>
+                    <p class="section-desc">Choose one of the 4 technical profiles below to begin targeted skill
+                        evaluation</p>
                 </div>
             </div>
 
@@ -75,4 +80,5 @@
 
     <script src="js/profiles.js"></script>
 </body>
+
 </html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillTrack — Student Profile</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="dashboard-layout">
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="dashboard.html" class="nav-brand">
+                <div class="nav-brand-logo">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                    </svg>
+                </div>
+                <div class="nav-brand-text">Skill<span>Track</span></div>
+            </a>
+
+            <ul class="nav-menu">
+                <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+                <li><a href="profiles.html" class="nav-link">Profiles</a></li>
+                <li><a href="assessment.html" class="nav-link">Assessments</a></li>
+            </ul>
+
+            <div class="nav-user-info">
+                <div class="nav-avatar" id="navAvatar">S</div>
+                <span id="navUserName" style="color: #f8fafc; font-weight: 600; font-size: 0.9rem;">Student</span>
+                <a href="profile.html" class="btn-secondary btn-sm" style="border-color: #60a5fa; color: #ffffff;"
+                    title="Manage your profile">
+                    Profile
+                </a>
+                <button id="logoutBtn" class="btn-secondary btn-sm" title="Log out of SkillTrack">
+                    Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="dashboard-content">
+        <section class="welcome-hero">
+            <div class="welcome-info">
+                <div class="welcome-avatar-large" id="profileAvatar">S</div>
+                <div>
+                    <h1 class="welcome-title">Student Profile &amp; Academic Details</h1>
+                    <p class="welcome-sub">
+                        Update your college, course, year of study, and target technical stream.
+                    </p>
+                </div>
+            </div>
+            <div>
+                <a href="dashboard.html" class="btn-secondary">Back to Dashboard</a>
+            </div>
+        </section>
+
+        <section class="auth-card"
+            style="max-width: 720px; width: 100%; margin: 0 auto; border-radius: var(--radius-lg);">
+            <div id="profileAlert" class="alert-box" role="alert">
+                <span id="profileAlertMessage"></span>
+            </div>
+
+            <form id="profileForm" novalidate>
+                <div class="form-grid">
+                    <div class="form-group form-full">
+                        <label for="fullName">Full Name *</label>
+                        <input type="text" id="fullName" name="fullName" style="padding-left: 14px;" required>
+                    </div>
+
+                    <div class="form-group form-full">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" style="padding-left: 14px; opacity: 0.7;" disabled>
+                    </div>
+
+                    <div class="form-group form-full">
+                        <label for="collegeName">College / University Name *</label>
+                        <input type="text" id="collegeName" name="collegeName" style="padding-left: 14px;" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="course">Course / Degree *</label>
+                        <select id="course" name="course" style="padding-left: 14px;" required>
+                            <option value="" disabled>Select Course</option>
+                            <option value="B.Tech CSE">B.Tech - Computer Science &amp; Engineering</option>
+                            <option value="B.Tech IT">B.Tech - Information Technology</option>
+                            <option value="B.Tech AI/ML">B.Tech - Artificial Intelligence &amp; ML</option>
+                            <option value="BCA">BCA - Bachelor of Computer Applications</option>
+                            <option value="MCA">MCA - Master of Computer Applications</option>
+                            <option value="Other">Other Technical Degree</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studyYear">Year of Study *</label>
+                        <select id="studyYear" name="studyYear" style="padding-left: 14px;" required>
+                            <option value="" disabled>Select Year</option>
+                            <option value="1st Year">1st Year</option>
+                            <option value="2nd Year">2nd Year</option>
+                            <option value="3rd Year">3rd Year</option>
+                            <option value="4th Year">4th Year (Final Year)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group form-full">
+                        <label for="profileSlug">Target Stream / Job Profile</label>
+                        <select id="profileSlug" name="profileSlug" style="padding-left: 14px;">
+                            <option value="">None Selected</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="margin-top: 24px; display: flex; gap: 12px; justify-content: flex-end;">
+                    <a href="dashboard.html" class="btn-secondary">Cancel</a>
+                    <button type="submit" id="saveProfileBtn" class="btn-primary"
+                        style="width: auto; padding: 11px 28px;">
+                        <span class="spinner" id="saveSpinner"></span>
+                        <span id="saveBtnText">Save Changes</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <script src="js/profile.js"></script>
+</body>
+
+</html>

@@ -146,8 +146,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 body: JSON.stringify({ profileSlug: currentProfile.slug })
             });
 
-            // Fetch the 10 questions for this profile
-            const qRes = await fetch(`/api/dashboard/assessment-questions?profile=${currentProfile.slug}`);
+            // Fetch 10 questions for this profile & selected difficulty
+            const difficultySelect = document.getElementById('difficultySelect');
+            const difficulty = difficultySelect ? difficultySelect.value : 'Intermediate';
+            const qRes = await fetch(`/api/dashboard/assessment-questions?profile=${encodeURIComponent(currentProfile.slug)}&difficulty=${encodeURIComponent(difficulty)}`);
             const qData = await qRes.json();
 
             if (!qData.success || !qData.data || !qData.data.questions) {

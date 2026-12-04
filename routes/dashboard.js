@@ -1,7 +1,14 @@
 const express = require('express');
 const router = express.Router();
 const { pool } = require('../db');
-const { getClientQuestions, evaluateAssessment, QUESTION_BANKS } = require('../questions');
+const {
+    getClientQuestions,
+    sanitizeQuestionsForClient,
+    evaluateAssessment,
+    evaluateAssessmentFromQuestions,
+    QUESTION_BANKS
+} = require('../questions');
+const { generateQuestionsWithGemini } = require('../services/geminiQuestions');
 
 // Authentication middleware to protect dashboard API endpoints
 function requireAuth(req, res, next) {
@@ -223,6 +230,81 @@ router.get('/summary', async (req, res) => {
 });
 
 // -------------------------------------------------------------
+// PUT /api/dashboard/profile - Update student profile details
+// -------------------------------------------------------------
+router.put('/profile', async (req, res) => {
+    try {
+        const userId = req.session.user.id;
+        const { fullName, collegeName, course, studyYear, profileSlug } = req.body;
+
+        if (!fullName || !collegeName || !course || !studyYear) {
+            return res.status(400).json({
+                success: false,
+                message: 'Full name, college, course, and year of study are required.'
+            });
+        }
+
+        let selectedProfileId = req.session.user.selected_profile_id || null;
+        let currentStream = null;
+
+        if (profileSlug) {
+            const [profiles] = await pool.query(
+                'SELECT id, title FROM job_profiles WHERE slug = ? LIMIT 1',
+                [profileSlug]
+            );
+            if (profiles.length > 0) {
+                selectedProfileId = profiles[0].id;
+                currentStream = profiles[0].title;
+            }
+        }
+
+        try {
+            await pool.query(
+                `UPDATE users
+                 SET full_name = ?, college_name = ?, course = ?, study_year = ?,
+                     selected_profile_id = COALESCE(?, selected_profile_id),
+                     current_stream = COALESCE(?, current_stream)
+                 WHERE id = ?`,
+                [fullName.trim(), collegeName.trim(), course.trim(), studyYear.trim(), selectedProfileId, currentStream, userId]
+            );
+        } catch (colErr) {
+            await pool.query(
+                `UPDATE users
+                 SET full_name = ?, college_name = ?, course = ?, study_year = ?,
+                     selected_profile_id = COALESCE(?, selected_profile_id)
+                 WHERE id = ?`,
+                [fullName.trim(), collegeName.trim(), course.trim(), studyYear.trim(), selectedProfileId, userId]
+            );
+        }
+
+        req.session.user.full_name = fullName.trim();
+        req.session.user.college_name = collegeName.trim();
+        req.session.user.course = course.trim();
+        req.session.user.study_year = studyYear.trim();
+        if (selectedProfileId) req.session.user.selected_profile_id = selectedProfileId;
+
+        return res.json({
+            success: true,
+            message: 'Profile details updated successfully.',
+            student: {
+                full_name: fullName.trim(),
+                college_name: collegeName.trim(),
+                course: course.trim(),
+                study_year: studyYear.trim(),
+                selected_profile_id: selectedProfileId,
+                current_stream: currentStream
+            }
+        });
+    } catch (err) {
+        console.error('Update profile error:', err);
+        return res.status(500).json({
+            success: false,
+            message: 'Failed to update profile details.'
+        });
+    }
+});
+
+// -------------------------------------------------------------
 // GET /api/dashboard/profiles - Available job profiles
 // -------------------------------------------------------------
 router.get('/profiles', async (req, res) => {
@@ -339,11 +421,41 @@ router.get('/selected-profile', async (req, res) => {
 // -------------------------------------------------------------
 router.get('/assessment-questions', async (req, res) => {
     try {
-        const { profile } = req.query;
+        const { profile, difficulty } = req.query;
         if (!profile) {
             return res.status(400).json({ success: false, message: 'Profile parameter is required.' });
         }
 
+        // Try real-time Gemini generation first
+        const aiBank = await generateQuestionsWithGemini(profile, difficulty || 'Intermediate');
+        if (aiBank) {
+            req.session.activeAssessment = {
+                profileSlug: profile,
+                title: aiBank.title,
+                questions: aiBank.questions,
+                difficulty: aiBank.difficulty,
+                source: 'gemini'
+            };
+
+            const clientData = sanitizeQuestionsForClient(
+                profile,
+                aiBank.title,
+                aiBank.timeLimitMinutes,
+                aiBank.questions
+            );
+
+            return res.json({
+                success: true,
+                source: 'gemini',
+                difficulty: aiBank.difficulty,
+                data: clientData
+            });
+        }
+
+        // Automatic fallback to curated local question bank
+        if (req.session) {
+            delete req.session.activeAssessment;
+        }
         const clientBank = getClientQuestions(profile);
         if (!clientBank) {
             return res.status(404).json({ success: false, message: `Question bank not found for "${profile}".` });
@@ -351,6 +463,8 @@ router.get('/assessment-questions', async (req, res) => {
 
         return res.json({
             success: true,
+            source: 'curated',
+            difficulty: 'Standard',
             data: clientBank
         });
     } catch (err) {
@@ -385,8 +499,15 @@ router.post('/submit-assessment', async (req, res) => {
             title: profileSlug.replace('-', ' ').toUpperCase()
         };
 
-        // 2. Evaluate answers via questions engine
-        const evaluation = evaluateAssessment(profileSlug, answers || {});
+        // 2. Evaluate answers against active session questions (if AI-generated) or curated bank
+        const active = req.session && req.session.activeAssessment;
+        let evaluation;
+        if (active && active.profileSlug === profileSlug && Array.isArray(active.questions)) {
+            evaluation = evaluateAssessmentFromQuestions(profileSlug, active.title, active.questions, answers || {});
+            delete req.session.activeAssessment;
+        } else {
+            evaluation = evaluateAssessment(profileSlug, answers || {});
+        }
 
         // 3. Persist assessment record in assessments table
         const [insertResult] = await pool.query(
@@ -427,7 +548,7 @@ router.post('/submit-assessment', async (req, res) => {
                     'UPDATE users SET selected_profile_id = ? WHERE id = ?',
                     [profile.id, userId]
                 );
-            } catch (ignore) {}
+            } catch (ignore) { }
         }
 
         // 7. Synchronize active session
@@ -566,7 +687,7 @@ router.post('/demo-assessment', async (req, res) => {
         } catch (e) {
             try {
                 await pool.query('UPDATE users SET selected_profile_id = ? WHERE id = ?', [profile.id, userId]);
-            } catch (ign) {}
+            } catch (ign) { }
         }
 
         return res.json({
